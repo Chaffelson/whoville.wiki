@@ -44,7 +44,8 @@ Service Definition
     - prepspec: [hdp3, hdp3]
     - deploy: [hdp3]
     - wait: [hdp3, hdp3, event_type, BILLING_STARTED]
-    - writecache: [hdp3, public_ip, DPSPUBLICIP]
+    - writecache: [hdp3, public_ip, PUBLICIP]
+    - replace: [demo, deploy.sh, PUBLICIP]
 
 purge
     | Controls whether any existing components should be deleted during a deployment run
@@ -62,20 +63,48 @@ seq
 **Sequence Primitives**
 
 openport
-    ``[protocol, start port, end port, CIDR]``
-    
+    ``[Protocol, StartPort, EndPort, CIDR]``
+        
+        | [tcp, udp, -1 (all)]; e.g. ``tcp``
+        | any port 1-65534; e.g ``443``
+        | any port 1-65534; e.g ``443``
+        | any IP / mask; e.g. ``192.168.0.1/16``
 
 prepdeps
-    things
+    ``[DefinitionName, TargetName]``
+
+        | the Name Key of the Definition; e.g. ``hdp3``
+        | the Cluster Name to append to the Profile Namespace; e.g. ``my-hdp3-cluster``
 
 prepspec
-    other stuff
+    ``[DefinitionName, TargetName]``
+
+        | the Name Key of the Definition; e.g. ``hdp3``
+        | the Cluster Name to append to the Profile Namespace; e.g. ``my-hdp3-cluster``
 
 deploy
-    different things
+    ``[TargetName]``
+
+        | List of TargetNames to deploy in this Step; e.g. ``[hdp265-a, hdp265-b]``
 
 wait
-    for the end
+    ``[DefinitionName, TargetName, EventField, EventString]``
+
+        | the Name Key of the Definition; e.g. ``hdp3``
+        | the Cluster Name to append to the Profile Namespace; e.g. ``my-hdp3-cluster``
+        | the String of the Event Field to filter on; e.g. ``event_type``
+        | the String in the Event Field you are waiting for; e.g. ``BILLING_STARTED``
 
 writecache
-    something useful
+    ``[TargetName, Field, CacheKey]``
+
+        | The Name of the Cluster to retrieve the value from; e.g. ``my-hdp3-cluster``
+        | The name of the supported Field to retrieve from; e.g. ``public_ip``
+        | The Key to use when writing the value to Horton's Cache; e.g. ``DPSPUBLICIP``
+
+replace
+    ```[DefinitionName, ResourceFile, CacheKey]``
+
+        | The Name Key of the Definition to modify; e.g. ``hdp3``
+        | The filename of the Resource within the Named Definition to modify; e.g. ``deploy.sh``
+        | The Key of the value to replace in the file, should match the string in the file to be replaced; e.g. ``PUBLICIP``
