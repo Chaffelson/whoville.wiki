@@ -22,6 +22,14 @@ Create your Profile
 
 Interactive Development
 -----------------------
+| We suggest you use a Python virtual environment or similar: https://docs.python-guide.org/dev/virtualenvs/
+| You will need to install the Project Requirements:
+
+::
+
+    pip install -r requirements.txt
+
+
 If you wish to interactively use the deployment manager (Whoville's Mayor) then you will likely find it easiest to import the Mayor's namespace::
 
     python3
