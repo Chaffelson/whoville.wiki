@@ -1,7 +1,32 @@
+Overview
+--------
+
+This thin Orchestrator (whoville/mayor.py) uses a bootstrap file (Profile.yml) and a set of opinionated defaults to procedurally deploy the Hortonworks Platform. It holds the current state of the process in a singleton configuration object (horton) and steps through a series of create-if-not-exist stages to start from a simple set of credentials and complete full demo deployments.
+
+The Orchestrator follows these high level steps ( summarised from the python code):
+
+step_1_init_service
+    | Validate Profile File
+    | Load Resources from Github or Local files, as defined in Profile, into horton.resources
+    | Parse Yaml Definition files, as found in Resources, into horton.defs
+
+step_2_init_infra
+    | Create-If-Not-Exists Cloudbreak service in the target Hosting Platform, as defined in Profile
+    | Connect and Authenticate to Cloudbreak, presented in horton.cbd
+    | Validate and Create supplied Deployment Credential, presented in horton.cred
+
+step_3_sequencing
+    | Examine each Definition in horton.defs, if a Priority is set, load by Priority the defined Sequence of deployment steps into horton.seq
+
+step_4_build
+    | Sort horton.seq by Priority key, begin processing 
+    | For each step in the current Sequence, determine and execute the defined action
+
+
+Actions and Definitions are defined further down this document
+
 Resource Definitions
-^^^^^^^^^^^^^^^^^^^^
-Resource definitions are declarative yaml files which describe the infrastructure and services to be deployed via Cloudbreak.
-There are two kinds of Resource Definitions:
+--------------------
 
 Infrastructure
     A Cloudbreak 'Stack' consisting of one or more servers deployed via Ambari.
@@ -24,8 +49,76 @@ Services
 
 Infrastructure Definition
 -------------------------
+| The Infrstructure Definition declares the parameters to be passed to Cloudbreak in order to create a particular Stack.
+| It is deliberately structured to be very similar to the Cloudbreak Json definition in order to make both parsing and overriding settings easy
+| Note that while many Fields and Settings are supported, many are not. Please raise an Issue if you need something added or changed.
+| Here is an example:
 
-asd
+::
+
+    deploywait: 1800
+    purge: false
+    input:
+      yarn.vcores: 6
+    infra:
+      disktypes: [gp2, standard]
+      os: redhat7
+      ambarirepo:
+        version: 2.7.0.0
+        baseUrl: http://public-repo-1.hortonworks.com/ambari/centos7/2.x/updates/2.7.0.0
+        gpgKeyUrl: http://public-repo-1.hortonworks.com/ambari/centos7/RPM-GPG-KEY/RPM-GPG-KEY-Jenkins
+      stackrepo:
+        ver: 3.0.0.0-1634
+        url: http://public-repo-1.hortonworks.com/HDP/centos7/3.x/updates/3.0.0.0/HDP-3.0.0.0-1634.xml
+      cloudstor:
+      - value: /apps/hive/warehouse
+        propfile: hive-site
+        propname: hive.metastore.warehouse.dir
+    blueprint:
+      name: blueprint.json
+    recipe:
+    - name: remount-storage.sh
+      typ: PRE_AMBARI_START
+    group:
+    - name: master
+      recipe: [remount-storage]
+      type: GATEWAY
+      machine: m5.2xlarge
+      nodes: 1
+    mpack:
+    - name: hdf320
+      desc: HDF 3.2.0
+      url: http://public-repo-1.hortonworks.com/HDF/centos7/3.x/updates/3.2.0.0/tars/hdf_ambari_mp/hdf-ambari-mpack-3.2.0.0-520.tar.gz
+      purge_on_install: false
+
+deploywait
+    How long, in seconds, the Orchestrator should wait before timing out on deploying this definition
+
+purge
+    | Controls whether any existing components should be deleted during a deployment run
+    | Relies on the Namespace in your Profile to select the correct set of components
+
+input
+    Any key:value inputs to be passed into Cloudbreak for the Ambari blueprint deployment process
+
+infra
+    | Parameters for Cloudbreak's infrastructure selection process
+    | disktypes: List of Strings of disk types to select from on the target Hosting Platform
+    | os: String of the OS type to select from the available images
+    | ambarirepo / stackrepo: overrides for the defaults
+    | cloudstor: params to be used when configuring Cloudbreak to mount Cloud Storage for a particular service, matching your Profile objectstor settings
+
+blueprint
+    | The name of the file containing the Ambari Blueprint for Cloudbreak to use
+
+recipe
+    | List of Cloudbreak deployment recipes and the stage they should be run at
+
+group
+    | List of infrastructure groups matching your Blueprint
+    
+mpack
+    | List of mpack definitions to pass into Cloudbreak for installing on the Ambari node
 
 Service Definition
 ------------------
@@ -50,6 +143,7 @@ Service Definition
 purge
     | Controls whether any existing components should be deleted during a deployment run
     | Relies on the Namespace in your Profile to select the correct set of components
+    | Note that this will also delete any reused components from other definitions with the same name
 
 priority
     | If this field is populated, the Orchestrator will attempt to deploy this definition
@@ -60,7 +154,9 @@ seq
     | The steps should be constructed such that the process can be run repeatedly without adverse effects
     | The list supports a limited number of primitive instructions as defined in the Orchestrator
 
-**Sequence Primitives**
+Sequence Primitives
+-------------------
+Sequence primitives may be used to declare the action in each step of the ``seq`` field of a definition yaml
 
 openport
     ``[Protocol, StartPort, EndPort, CIDR]``
