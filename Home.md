@@ -1,1 +1,1 @@
-Welcome to the whoville wiki!
+Please refer to the links in the sidebar
