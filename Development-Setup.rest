@@ -3,7 +3,7 @@ Github Checkout
 
 You may find it convenient to do a thin checkout the current working branch::
 
-    git clone --depth 1 -b hdp3cbd https://github.com/Chaffelson/whoville.git
+    git clone --depth 1 https://github.com/Chaffelson/whoville.git
 
 Set your PYTHONPATH
 -------------------
