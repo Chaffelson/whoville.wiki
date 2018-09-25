@@ -99,7 +99,9 @@ purge
     | Relies on the Namespace in your Profile to select the correct set of components
 
 input
-    Any key:value inputs to be passed into Cloudbreak for the Ambari blueprint deployment process
+    | Any key:value inputs to be passed into Cloudbreak for the Ambari blueprint deployment process
+    | Supports two magic values; 'CALL' and 'GET', which will respectively call the function or get the property specified using a dot notation; e.g. ``CALL:security.generate_password`` or ``GET:config.profile.platform.key``
+    | Incautious use may lead to unexpected behavior or security vulnerabilities
 
 infra
     | Parameters for Cloudbreak's infrastructure selection process
