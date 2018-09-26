@@ -20,3 +20,9 @@ Cmdline Login::
     curl http://169.254.169.254/latest/user-data  # Check the passed-in build script
     cd /root && cbd restart  # Restarting Cloudbreak, may provide a view of error basis
 
+AuthFailure: You do not have permission to access the specified resource
+------------------------------------------------------------------------
+
+This seems to happen if you've never accessed AWS from the CLI before.
+Installing the official AWS CLI seems to resolve the issue.
+https://aws.amazon.com/cli/
