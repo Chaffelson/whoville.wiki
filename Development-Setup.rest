@@ -41,7 +41,7 @@ The current state of Whoville is kept in an object called 'horton', which is upd
 You may run the automated service manually to test your Service Definitions::
 
     python3
-    from whoville.mayor import autorun
+    from whoville.mayor import *
     autorun()
 
 Local Docker
