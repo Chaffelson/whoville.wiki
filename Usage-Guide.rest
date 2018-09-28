@@ -1,7 +1,9 @@
 Overview
 --------
 
-This thin Orchestrator (whoville/mayor.py) uses a bootstrap file (Profile.yml) and a set of opinionated defaults to procedurally deploy the Hortonworks Platform. It holds the current state of the process in a singleton configuration object (horton) and steps through a series of create-if-not-exist stages to start from a simple set of credentials and complete full demo deployments.
+This thin Orchestrator (whoville/mayor.py) uses a bootstrap file (Profile.yml) and a set of opinionated defaults to procedurally deploy the Hortonworks Platform. 
+
+It holds the current state of the process in a singleton configuration object (horton) and steps through a series of create-if-not-exist stages to start from a simple set of credentials and complete full demo deployments, including configuring the necessary security groups and Deployment tooling if necessary.
 
 The Orchestrator follows these high level steps ( summarised from the python code):
 
@@ -12,15 +14,19 @@ step_1_init_service
 
 step_2_init_infra
     | Create-If-Not-Exists Cloudbreak service in the target Hosting Platform, as defined in Profile
+    | Select or Create and appropriate set of networks, security groups, etc.
     | Connect and Authenticate to Cloudbreak, presented in horton.cbd
     | Validate and Create supplied Deployment Credential, presented in horton.cred
 
 step_3_sequencing
-    | Examine each Definition in horton.defs, if a Priority is set, load by Priority the defined Sequence of deployment steps into horton.seq
+    | Determine if a specific definition build has been requested, build it if so
+    | Else, Examine each Definition in horton.defs, if a Priority is set, load by Priority the defined Sequence of deployment steps into horton.seq
 
 step_4_build
-    | Sort horton.seq by Priority key, begin processing 
-    | For each step in the current Sequence, determine and execute the defined action
+    | Process either the passed definition key, or the sequence list
+    | For each step in the current Sequence, execute the action in the Definition Yaml's seq attribute
+
+There are additional convenience functions, such as a Quickstart menu when the script is run from commandline instead of imported.
 
 
 Actions and Definitions are defined further down this document

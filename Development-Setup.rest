@@ -55,4 +55,3 @@ Local Docker
     && docker run
     -v /whoville:/whoville
     --env PROFILE=/whoville/profile.yml
-    --name whoville whoville:hdp3cbd
