@@ -23,7 +23,7 @@ Create your Profile
 Interactive Development
 -----------------------
 | We suggest you use a Python virtual environment or similar: https://docs.python-guide.org/dev/virtualenvs/
-| You will need Python 3.6+
+| You will need Python 3.6 as Altus Director Client has a bug with Python 3.7+
 | You will need to install the Project Requirements:
 
 ::
@@ -42,7 +42,7 @@ You may run the automated service manually to test your Service Definitions::
 
     python3
     from whoville.mayor import *
-    autorun()
+    interfering_kangaroo()
 
 Local Docker
 ------------
